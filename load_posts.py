@@ -32,7 +32,7 @@ class BigQueryLoader:
 
 if __name__ == "__main__":
     project_id = os.environ["GOOGLE_CLOUD_PROJECT"]
-    table_id = f"{project_id}.SANDBOX_JSONPLACEHOLDER.posts"
+    table_id = f"{project_id}.SANDBOX_PRUEBA_TECNICA.posts"
 
     posts = PostsApiClient().download_posts()
     rows_loaded = BigQueryLoader(project_id).load_posts(posts, table_id)
