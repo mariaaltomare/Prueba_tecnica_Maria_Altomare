@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 
 from airflow import DAG
+from airflow.operators.dummy import DummyOperator
 
 
 default_args = {
@@ -17,3 +18,8 @@ dag = DAG(
     schedule="0 3 * * *",
     catchup=False,
 )
+
+start = DummyOperator(task_id="start", dag=dag)
+end = DummyOperator(task_id="end", dag=dag)
+
+start >> end
