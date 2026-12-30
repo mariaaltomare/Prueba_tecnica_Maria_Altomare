@@ -2,8 +2,21 @@ from datetime import datetime, timedelta, timezone
 
 from airflow import DAG
 from airflow.operators.dummy import DummyOperator
-from airflow.models.baseoperator import cross_downstream
+from airflow.models.baseoperator import BaseOperator, cross_downstream
 
+class TimeDiff(BaseOperator):
+    def __init__(self, *, diff_date: datetime, **kwargs):
+        super().__init__(**kwargs)
+        self.diff_date = diff_date
+
+    def execute(self, context):
+        reference_date = self.diff_date
+        if reference_date.utcoffset() is None:
+            reference_date = reference_date.replace(tzinfo=timezone.utc)
+
+        now = datetime.now(timezone.utc)
+        difference = now - reference_date
+        self.log.info("Tiempo transcurrido desde %s: %s", reference_date, difference)
 
 default_args = {
     "owner": "airflow",
@@ -34,4 +47,10 @@ even_tasks = tasks[1::2]
 
 start >> odd_tasks
 cross_downstream(odd_tasks, even_tasks)
-even_tasks >> end
+time_diff = TimeDiff(
+    task_id="time_diff",
+    diff_date=datetime(2026, 1, 1, tzinfo=timezone.utc),
+    dag=dag,
+)
+
+even_tasks >> time_diff >> end
