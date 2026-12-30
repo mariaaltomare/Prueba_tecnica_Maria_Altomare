@@ -2,6 +2,7 @@ from datetime import datetime, timedelta, timezone
 
 from airflow import DAG
 from airflow.operators.dummy import DummyOperator
+from airflow.models.baseoperator import cross_downstream
 
 
 default_args = {
@@ -22,4 +23,15 @@ dag = DAG(
 start = DummyOperator(task_id="start", dag=dag)
 end = DummyOperator(task_id="end", dag=dag)
 
-start >> end
+task_count = 6
+tasks = [
+    DummyOperator(task_id=f"task_{number}", dag=dag)
+    for number in range(1, task_count + 1)
+]
+
+odd_tasks = tasks[::2]
+even_tasks = tasks[1::2]
+
+start >> odd_tasks
+cross_downstream(odd_tasks, even_tasks)
+even_tasks >> end
