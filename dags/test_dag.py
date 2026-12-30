@@ -1,0 +1,19 @@
+from datetime import datetime, timedelta, timezone
+
+from airflow import DAG
+
+
+default_args = {
+    "owner": "airflow",
+    "depends_on_past": False,
+    "start_date": datetime(1900, 1, 1, tzinfo=timezone.utc),
+    "retries": 1,
+    "retry_delay": timedelta(seconds=5),
+}
+
+dag = DAG(
+    dag_id="test",
+    default_args=default_args,
+    schedule="0 3 * * *",
+    catchup=False,
+)
