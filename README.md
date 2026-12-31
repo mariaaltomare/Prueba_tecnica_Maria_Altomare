@@ -46,6 +46,10 @@ Abre Airflow en el puerto 8081 e inicia sesión con las credenciales que aparece
 
 El archivo JSON de credenciales se usa únicamente en el entorno local y debe mantenerse fuera de Git.
 
+## Evidencias de ejecución
+
+Consulta la carpeta [Capturas_imagenes](Capturas_imagenes/) para ver las
+capturas de las comprobaciones realizadas durante la prueba.
 
 ## Connection y hook
 O sea:
