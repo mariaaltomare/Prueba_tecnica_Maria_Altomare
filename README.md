@@ -45,3 +45,22 @@ docker run @opcionesDocker apache/airflow:2.11.0 standalone
 Abre Airflow en el puerto 8081 e inicia sesión con las credenciales que aparecen en la terminal. Activa pipeline_bigquery, lanza una ejecución manual y verifica en Graph que ambas tareas terminan en verde. Para la ejecución programada, deja el DAG activo y el contenedor en marcha a las 03:00 UTC.
 
 El archivo JSON de credenciales se usa únicamente en el entorno local y debe mantenerse fuera de Git.
+
+
+## Connection y hook
+O sea:
+
+ transformar_posts = BigQueryInsertJobOperator(
+        task_id="transformar_posts",
+        project_id="prueba-tecnica-pipeline-519316",
+        location="EU",
+        gcp_conn_id="google_cloud_default",
+        configuration={
+            "query": {
+                "query": "{% include 'transform.sql' %}",
+                "useLegacySql": False,
+            },
+        },
+    )
+
+Este es mi parte del codigo que representa la creacion de una de las 2 tareas del dag, en este caso llamada "transformar_post". Esta tarea es un operador que define como se lleva a cabo la tarea que es ejecutar el sql. Dentro de este operador, uno de sus componentes para llevarla a cabo es la connection "google_cloud_default" que indica que conexion usar y que luego sera usada dentro del hook para ejecutarla. Es decir el hook usa la definicion de conexion para poder realizar la tarea.
